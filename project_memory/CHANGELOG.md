@@ -1,4 +1,10 @@
 # Changelog
+## P0.3 — Alert recommendations & after-hours context
+- Added `NIGHT_START_HOUR` and `NIGHT_END_HOUR` constants in `config.py`.
+- Added `recommend_action(alert)` and after-hours/midnight loitering context in `agent/alert_engine.py`, attaching `recommendation` to every generated alert.
+- Surfaced recommended actions in the Alerts tab of `app.py`.
+- Added unit tests for after-hours vs daytime loitering and `recommend_action` in `tests/test_alert_engine.py`.
+
 ## P0.2b — Enriched repeated-truck patrol & entity activity summary
 - Added frames `F006` and `F007` in `data/simulated_frames.py` for a second Blue Ford F150 entry and parking event at `garage` (`12:00:00`–`12:05:00`).
 - Added `agent.pipeline.summarize_entity_activity(events)` and surfaced repeated-entry highlights and the entity summary table in the Events tab of `app.py`.

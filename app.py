@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 from agent.pipeline import run_demo, summarize_entity_activity
+from agent.alert_engine import recommend_action
 from agent.patrol_summary import summarize_vehicle_events
 from database.db import initialize_database, fetch_frames, fetch_alerts, fetch_events
 
@@ -66,7 +67,9 @@ with t4:
     st.subheader("Security and safety alerts")
     if alerts:
         for x in alerts:
+            rec = x.get("recommendation") or recommend_action(x)
             st.error(f"{x['severity']} · {x['created_at']} · {x['message']} — {x['reason']}")
+            st.caption(f"Recommended action: {rec}")
     else:
         st.info("No alerts yet.")
 st.divider()
