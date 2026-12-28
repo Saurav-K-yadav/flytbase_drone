@@ -1,0 +1,16 @@
+# Tasks
+- [x] Basic Streamlit dashboard
+- [x] Synthetic patrol frames and telemetry
+- [x] SQLite frame/event/alert indexing
+- [x] Deterministic loitering and low-altitude alerts
+- [x] Core unit tests
+- [x] Add `pytest.ini` and idempotent `run_demo()` deduplication (P0.1)
+- [x] Concurrency-safe SQLite unique indexes, validation, and atomic conflict handling (P0.1-C)
+- [ ] Verify locally
+- [ ] Add repeated vehicle entry/exit summary
+- [ ] Add follow-up question interface
+- [ ] Add patrol summary
+- [ ] Add repeated truck test
+- [ ] Deploy and verify public link
+- [ ] Finish report
+- [ ] Record 5–8 minute narrated walkthrough
