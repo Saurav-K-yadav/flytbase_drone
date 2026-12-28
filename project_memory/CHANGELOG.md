@@ -1,4 +1,17 @@
 # Changelog
+## P1 & P2 — Patrol summary, Follow-up Q&A, Dynamic Sandbox & Report Draft
+- Added `agent/analyst.py` with `generate_patrol_summary()` (one-sentence summary) and `answer_question()` (deterministic follow-up Q&A).
+- Added `.streamlit/config.toml` for deployment/theming.
+- Updated `app.py` with the top-level patrol summary banner, **Ask the Analyst** tab with sample questions, and Sidebar **Dynamic Rule Sandbox**.
+- Added `tests/test_analyst.py` and verified all 21 tests pass.
+- Populated `report/REPORT_TEMPLATE.md` with architecture, assumptions, tool choices, verified test results, scale-up plan, and screenshot placeholders.
+
+## P0.4 — Time-range & object search in Frame Explorer
+- Added `database.db.query_frames()` with parameterized SQLite filtering by object type (exact comma-delimited token match), start/end timestamp, location, and description text.
+- Upgraded the Frame explorer tab in `app.py` with start/end timestamp and description filters backed by `query_frames()`.
+- Added unit tests for time-range, object, location/text, and exact-token matching in `tests/test_pipeline.py`.
+- Synced `project_memory/TASKS.md` test count (19 passed).
+
 ## P0.3 — Alert recommendations & after-hours context
 - Added `NIGHT_START_HOUR` and `NIGHT_END_HOUR` constants in `config.py`.
 - Added `recommend_action(alert)` and after-hours/midnight loitering context in `agent/alert_engine.py`, attaching `recommendation` to every generated alert.

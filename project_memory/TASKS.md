@@ -7,10 +7,13 @@
 - [x] Add `pytest.ini` and idempotent `run_demo()` deduplication (P0.1)
 - [x] Concurrency-safe SQLite unique indexes, validation, and atomic conflict handling (P0.1-C)
 - [x] Add repeated vehicle entry/exit summary (P0.2)
-- [x] Verify locally (`.venv/bin/pytest -q`: 15 passed)
-- [ ] Add follow-up question interface
-- [ ] Add patrol summary
+- [x] Verify locally (`.venv/bin/pytest -q`: 21 passed)
+- [x] Add time-range & object search in Frame Explorer (P0.4)
+- [x] Add follow-up question interface (P1)
+- [x] Add patrol summary (P1)
 - [x] Add repeated truck test
+- [x] Add sidebar dynamic rule sandbox & `.streamlit/config.toml` (P2 / deploy prep)
+- [x] Draft technical report in `report/REPORT_TEMPLATE.md`
 - [ ] Deploy and verify public link
-- [ ] Finish report
+- [ ] Add screenshots & finalize report
 - [ ] Record 5–8 minute narrated walkthrough

@@ -1,9 +1,10 @@
 import streamlit as st
 import pandas as pd
 from agent.pipeline import run_demo, summarize_entity_activity
-from agent.alert_engine import recommend_action
+from agent.alert_engine import evaluate_alerts, recommend_action
+from agent.analyst import answer_question, generate_patrol_summary
 from agent.patrol_summary import summarize_vehicle_events
-from database.db import initialize_database, fetch_frames, fetch_alerts, fetch_events
+from database.db import initialize_database, fetch_frames, fetch_alerts, fetch_events, query_frames
 
 st.set_page_config(page_title="Drone Security Analyst", page_icon="🚁", layout="wide")
 initialize_database()
@@ -19,8 +20,36 @@ a, b, c = st.columns(3)
 a.metric("Indexed frames", len(frames))
 b.metric("Events", len(events))
 c.metric("Alerts", len(alerts))
+st.info(f"**Patrol summary:** {generate_patrol_summary(frames, events, alerts)}")
 
-t1, t2, t3, t4 = st.tabs(["Overview", "Frame explorer", "Events", "Alerts"])
+with st.sidebar:
+    st.header("Dynamic Rule Sandbox")
+    st.caption("Test a synthetic frame in-memory without modifying the SQLite index.")
+    test_ts = st.text_input("Timestamp", value="2026-12-29 00:12:00")
+    test_obj = st.selectbox("Object type", ["person", "truck", "car", "van"])
+    test_loc = st.text_input("Location", value="main gate")
+    test_alt = st.slider("Drone altitude (m)", min_value=1.0, max_value=60.0, value=7.5, step=0.5)
+    if st.button("Test custom frame"):
+        sandbox_frame = {
+            "frame_id": "SANDBOX_1",
+            "timestamp": test_ts,
+            "description": f"Sandbox {test_obj} at {test_loc}.",
+            "objects": [test_obj],
+            "entity_id": f"sandbox_{test_obj}",
+            "activity": "observed",
+            "location": test_loc,
+            "latitude": 12.9716,
+            "longitude": 77.5946,
+            "altitude_m": test_alt,
+        }
+        sandbox_alerts = evaluate_alerts([sandbox_frame])
+        if sandbox_alerts:
+            for sa in sandbox_alerts:
+                st.error(f"{sa['severity']}: {sa['message']} — {sa['recommendation']}")
+        else:
+            st.success("No alert triggered for this single frame.")
+
+t1, t2, t3, t4, t5 = st.tabs(["Overview", "Frame explorer", "Events", "Alerts", "Ask the Analyst"])
 with t1:
     st.subheader("Patrol frame index")
     if frames:
@@ -37,13 +66,20 @@ with t1:
 with t2:
     st.subheader("Search indexed frames")
     objects = sorted({x for row in frames for x in row["objects"].split(",") if x})
-    selected = st.selectbox("Object", ["All"] + objects)
-    location = st.text_input("Location contains")
-    filtered = frames
-    if selected != "All":
-        filtered = [r for r in filtered if selected in r["objects"].split(",")]
-    if location.strip():
-        filtered = [r for r in filtered if location.lower() in r["location"].lower()]
+    col_obj, col_start, col_end = st.columns(3)
+    selected = col_obj.selectbox("Object", ["All"] + objects)
+    start_time = col_start.text_input("Start timestamp (e.g. 2026-12-29 00:00:00)")
+    end_time = col_end.text_input("End timestamp (e.g. 2026-12-29 00:10:00)")
+    col_loc, col_txt = st.columns(2)
+    location = col_loc.text_input("Location contains")
+    description_text = col_txt.text_input("Description contains")
+    filtered = query_frames(
+        object_type=selected,
+        start_time=start_time,
+        end_time=end_time,
+        location_contains=location,
+        text_contains=description_text,
+    )
     if filtered:
         st.dataframe(pd.DataFrame(filtered), use_container_width=True, hide_index=True)
     else:
@@ -72,5 +108,25 @@ with t4:
             st.caption(f"Recommended action: {rec}")
     else:
         st.info("No alerts yet.")
+with t5:
+    st.subheader("Ask the Analyst")
+    st.caption("Ask follow-up questions over the indexed patrol frames, events, and alerts.")
+    sample_questions = [
+        "What objects were in the video?",
+        "How many times did the blue Ford F150 enter?",
+        "What alerts happened at midnight?",
+        "Summarize the patrol",
+    ]
+    q_cols = st.columns(len(sample_questions))
+    for idx, sample_q in enumerate(sample_questions):
+        if q_cols[idx].button(sample_q, key=f"sample_q_{idx}"):
+            st.session_state["analyst_question"] = sample_q
+    question = st.text_input(
+        "Follow-up question",
+        key="analyst_question",
+        placeholder="e.g. What objects were in the video?",
+    )
+    if question.strip():
+        st.markdown(answer_question(question, frames, events, alerts))
 st.divider()
 st.caption("Limitations: synthetic descriptions and supplied entity IDs; no live video or real computer-vision inference.")

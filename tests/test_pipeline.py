@@ -208,3 +208,62 @@ def test_repeated_blue_f150_entry_logged_in_demo(tmp_path, monkeypatch):
     assert truck["repeated_entry"] is True
     assert "main gate" in truck["locations"]
     assert "garage" in truck["locations"]
+
+
+def test_query_frames_by_object_time_and_location(tmp_path, monkeypatch):
+    test_db = tmp_path / "test_queries.db"
+    monkeypatch.setattr(db, "DATABASE_PATH", str(test_db))
+
+    run_demo()
+
+    truck_frames = db.query_frames(object_type="truck")
+    assert [f["frame_id"] for f in truck_frames] == ["F001", "F005", "F006", "F007"]
+
+    midnight_frames = db.query_frames(
+        start_time="2026-12-29 00:00:00",
+        end_time="2026-12-29 00:10:00",
+    )
+    assert [f["frame_id"] for f in midnight_frames] == ["F001", "F002", "F003", "F004", "F005"]
+
+    noon_garage_trucks = db.query_frames(
+        object_type="truck",
+        start_time="2026-12-29 12:00:00",
+        end_time="2026-12-29 12:10:00",
+        location_contains="garage",
+        text_contains="F150",
+    )
+    assert [f["frame_id"] for f in noon_garage_trucks] == ["F006", "F007"]
+
+
+def test_query_frames_exact_object_token_match(tmp_path, monkeypatch):
+    test_db = tmp_path / "test_exact_token.db"
+    monkeypatch.setattr(db, "DATABASE_PATH", str(test_db))
+    db.initialize_database()
+
+    db.insert_frame(
+        {
+            "frame_id": "T_CART",
+            "timestamp": "2026-12-29 09:00:00",
+            "description": "Utility cart near dock.",
+            "objects": ["cart"],
+            "location": "dock",
+            "latitude": 12.97,
+            "longitude": 77.59,
+            "altitude_m": 20.0,
+        }
+    )
+    db.insert_frame(
+        {
+            "frame_id": "T_CAR",
+            "timestamp": "2026-12-29 09:05:00",
+            "description": "Sedan car near gate.",
+            "objects": ["car"],
+            "location": "main gate",
+            "latitude": 12.97,
+            "longitude": 77.59,
+            "altitude_m": 20.0,
+        }
+    )
+
+    car_frames = db.query_frames(object_type="car")
+    assert [f["frame_id"] for f in car_frames] == ["T_CAR"]

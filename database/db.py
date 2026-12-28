@@ -85,14 +85,63 @@ def insert_alert(x):
             (x["severity"], x["message"], x["reason"], x["created_at"], frame_id),
         )
 
-def _fetch(query, columns):
+FRAME_COLUMNS = [
+    "frame_id",
+    "timestamp",
+    "description",
+    "objects",
+    "location",
+    "latitude",
+    "longitude",
+    "altitude_m",
+]
+
+
+def _fetch(query, columns, params=()):
     with connect() as conn:
-        rows = conn.execute(query).fetchall()
+        rows = conn.execute(query, params).fetchall()
     return [dict(zip(columns, row)) for row in rows]
 
 def fetch_frames():
-    return _fetch("SELECT frame_id,timestamp,description,objects,location,latitude,longitude,altitude_m FROM frames ORDER BY timestamp",
-        ["frame_id","timestamp","description","objects","location","latitude","longitude","altitude_m"])
+    return _fetch(
+        "SELECT frame_id,timestamp,description,objects,location,latitude,longitude,altitude_m FROM frames ORDER BY timestamp",
+        FRAME_COLUMNS,
+    )
+
+
+def query_frames(
+    object_type=None,
+    start_time=None,
+    end_time=None,
+    location_contains=None,
+    text_contains=None,
+):
+    """Query indexed frames in SQLite by object type, time window, location, and description text."""
+    clauses = []
+    params = []
+
+    if object_type and object_type.strip() and object_type.strip() != "All":
+        clauses.append("',' || objects || ',' LIKE ?")
+        params.append(f"%,{object_type.strip()},%")
+    if start_time and start_time.strip():
+        clauses.append("timestamp >= ?")
+        params.append(start_time.strip())
+    if end_time and end_time.strip():
+        clauses.append("timestamp <= ?")
+        params.append(end_time.strip())
+    if location_contains and location_contains.strip():
+        clauses.append("LOWER(location) LIKE ?")
+        params.append(f"%{location_contains.strip().lower()}%")
+    if text_contains and text_contains.strip():
+        clauses.append("LOWER(description) LIKE ?")
+        params.append(f"%{text_contains.strip().lower()}%")
+
+    where_sql = f"WHERE {' AND '.join(clauses)} " if clauses else ""
+    sql = (
+        "SELECT frame_id,timestamp,description,objects,location,latitude,longitude,altitude_m "
+        f"FROM frames {where_sql}ORDER BY timestamp"
+    )
+    return _fetch(sql, FRAME_COLUMNS, tuple(params))
 
 def fetch_events():
     return _fetch("SELECT entity_id,object_type,activity,location,timestamp,frame_id FROM events ORDER BY timestamp",
