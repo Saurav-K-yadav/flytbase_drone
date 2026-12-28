@@ -1,4 +1,16 @@
 # Changelog
+## P0.2b — Enriched repeated-truck patrol & entity activity summary
+- Added frames `F006` and `F007` in `data/simulated_frames.py` for a second Blue Ford F150 entry and parking event at `garage` (`12:00:00`–`12:05:00`).
+- Added `agent.pipeline.summarize_entity_activity(events)` and surfaced repeated-entry highlights and the entity summary table in the Events tab of `app.py`.
+- Added `test_summarize_entity_activity_empty` and `test_repeated_blue_f150_entry_logged_in_demo` in `tests/test_pipeline.py`.
+- Verified with `.venv/bin/pytest -q` and `.venv/bin/python -m pytest -q`: 15 passed.
+
+## P0.2 — Deterministic vehicle event summary
+- Added `agent.patrol_summary.summarize_vehicle_events()` to group event dictionaries by `entity_id` and report sightings, entered/exited counts, and first/last timestamps.
+- Added the vehicle event summary section to the Streamlit Overview tab.
+- Added focused tests for empty events, entry/exit, multiple vehicles, and entry-only vehicles.
+- Verified with `./.venv/bin/pytest -q`: 13 passed in 0.90s.
+
 ## P0.1-C — Concurrency-safe SQLite idempotency
 - Added unique indexes `idx_events_unique` and `idx_alerts_unique` (normalizing `NULL` and `''` `frame_id` via `COALESCE(frame_id, '')`) in `database/schema.sql`.
 - Added SQLite connection/busy timeouts, pre-index duplicate validation in `initialize_database()`, and atomic `ON CONFLICT DO NOTHING` inserts in `database/db.py`.

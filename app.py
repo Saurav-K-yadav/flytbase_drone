@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
-from agent.pipeline import run_demo
+from agent.pipeline import run_demo, summarize_entity_activity
+from agent.patrol_summary import summarize_vehicle_events
 from database.db import initialize_database, fetch_frames, fetch_alerts, fetch_events
 
 st.set_page_config(page_title="Drone Security Analyst", page_icon="🚁", layout="wide")
@@ -25,6 +26,12 @@ with t1:
         st.dataframe(pd.DataFrame(frames), use_container_width=True, hide_index=True)
     else:
         st.info("Click Process simulated patrol to populate the SQLite index.")
+    st.subheader("Vehicle event summary")
+    vehicle_summary = summarize_vehicle_events(events)
+    if vehicle_summary:
+        st.dataframe(pd.DataFrame(vehicle_summary), use_container_width=True, hide_index=True)
+    else:
+        st.info("No vehicle events yet.")
     st.markdown("**Pipeline:** simulated input → observations → context/rules → SQLite → dashboard")
 with t2:
     st.subheader("Search indexed frames")
@@ -41,6 +48,18 @@ with t2:
     else:
         st.info("No matching frames.")
 with t3:
+    st.subheader("Entity entry & exit summary")
+    entity_summary = summarize_entity_activity(events)
+    if entity_summary:
+        for row in entity_summary:
+            if row["repeated_entry"]:
+                st.info(
+                    f"Repeated entry: `{row['entity_id']}` ({row['object_type']}) entered "
+                    f"{row['entries']} times (locations: {row['locations']})."
+                )
+        st.dataframe(pd.DataFrame(entity_summary), use_container_width=True, hide_index=True)
+    else:
+        st.info("No entity activity yet.")
     st.subheader("Detected events")
     st.dataframe(pd.DataFrame(events), use_container_width=True, hide_index=True) if events else st.info("No events yet.")
 with t4:

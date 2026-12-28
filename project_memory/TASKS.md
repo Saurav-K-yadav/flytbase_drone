@@ -6,11 +6,11 @@
 - [x] Core unit tests
 - [x] Add `pytest.ini` and idempotent `run_demo()` deduplication (P0.1)
 - [x] Concurrency-safe SQLite unique indexes, validation, and atomic conflict handling (P0.1-C)
-- [ ] Verify locally
-- [ ] Add repeated vehicle entry/exit summary
+- [x] Add repeated vehicle entry/exit summary (P0.2)
+- [x] Verify locally (`.venv/bin/pytest -q`: 15 passed)
 - [ ] Add follow-up question interface
 - [ ] Add patrol summary
-- [ ] Add repeated truck test
+- [x] Add repeated truck test
 - [ ] Deploy and verify public link
 - [ ] Finish report
 - [ ] Record 5–8 minute narrated walkthrough

@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import sqlite3
 import pytest
-from agent.pipeline import run_demo
+from agent.pipeline import run_demo, summarize_entity_activity
 import database.db as db
 
 
@@ -184,3 +184,27 @@ def test_concurrent_run_demo_and_direct_inserts_are_idempotent(tmp_path, monkeyp
         sqlite3.connect(baseline_db).execute("SELECT * FROM events").fetchall()
     ) + 1
     assert len(db.fetch_alerts()) == baseline["alerts_generated"] + 1
+
+
+def test_summarize_entity_activity_empty():
+    assert summarize_entity_activity([]) == []
+
+
+def test_repeated_blue_f150_entry_logged_in_demo(tmp_path, monkeypatch):
+    test_db = tmp_path / "test_repeated_truck.db"
+    monkeypatch.setattr(db, "DATABASE_PATH", str(test_db))
+
+    run_demo()
+    events = db.fetch_events()
+    summary = summarize_entity_activity(events)
+
+    truck_rows = [row for row in summary if row["entity_id"] == "vehicle_blue_f150"]
+    assert len(truck_rows) == 1
+    truck = truck_rows[0]
+    assert truck["object_type"] == "truck"
+    assert truck["entries"] == 2
+    assert truck["exits"] == 1
+    assert truck["total_sightings"] == 4
+    assert truck["repeated_entry"] is True
+    assert "main gate" in truck["locations"]
+    assert "garage" in truck["locations"]
