@@ -64,12 +64,29 @@ All automated tests were executed locally after the final edit using both `.venv
 ---
 
 ## 6. Results
-*(Run `.venv/bin/streamlit run app.py`, click **▶ Process simulated patrol**, and insert screenshots below before exporting to PDF/Google Doc.)*
-- `[Insert Screenshot 1: Overview tab with KPIs, one-sentence patrol summary, and vehicle event summary]`
-- `[Insert Screenshot 2: Frame explorer filtered by object/time range]`
-- `[Insert Screenshot 3: Events tab showing repeated Blue Ford F150 entry highlight]`
-- `[Insert Screenshot 4: Alerts tab showing midnight loitering & low-altitude alerts with recommendations]`
-- `[Insert Screenshot 5: Ask the Analyst tab answering follow-up questions]`
+The deployed dashboard was populated with the simulated patrol and captured in the following views.
+
+**Live application:** https://flytbasedrone-lacilgkwklgsefqurxqqyq.streamlit.app/
+
+### Overview
+
+![Overview tab with KPIs, patrol summary, and vehicle event summary](screenshots/overview_kpis_summary.png)
+
+### Frame explorer
+
+![Frame Explorer filtered by truck](screenshots/frame_explorer_truck_filter.png)
+
+### Repeated vehicle events
+
+![Events tab showing the repeated Blue Ford F150 entry](screenshots/events_repeated_vehicle.png)
+
+### Alerts and recommendations
+
+![Alerts tab showing loitering and low-altitude recommendations](screenshots/alerts_recommendations.png)
+
+### Ask the Analyst
+
+![Ask the Analyst tab with a follow-up answer](screenshots/ask_the_analyst_answer.png)
 
 ---
 
