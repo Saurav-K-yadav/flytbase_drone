@@ -98,7 +98,10 @@ with t3:
     else:
         st.info("No entity activity yet.")
     st.subheader("Detected events")
-    st.dataframe(pd.DataFrame(events), use_container_width=True, hide_index=True) if events else st.info("No events yet.")
+    if events:
+        st.dataframe(pd.DataFrame(events), use_container_width=True, hide_index=True)
+    else:
+        st.info("No events yet.")
 with t4:
     st.subheader("Security and safety alerts")
     if alerts:

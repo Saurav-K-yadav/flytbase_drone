@@ -46,7 +46,7 @@ Streamlit Dashboard (app.py)
 ---
 
 ## 4. Tool Choices & Engineering Process
-- **Python + Streamlit + SQLite + pytest:** Lightweight, fast to iterate, zero external infrastructure, and runs well within 8 GB RAM.
+- **Python + Streamlit + SQLite + pytest:** Lightweight, fast to iterate.
 - **Deterministic rules + SQLite indexing:** Chosen over LLM-only alerting so critical security/safety alerts are 100% reproducible, explainable, and testable. SQLite unique indexes (`ON CONFLICT DO NOTHING`) prevent duplicate events/alerts even under concurrent runs, while pre-index validation protects existing databases without silently deleting historical rows.
 - **AI coding tools used:** Google Antigravity (implementation) and Codex (independent architecture/spec review). Every change was planned before editing, reviewed via diffs, and verified with `pytest`.
 
